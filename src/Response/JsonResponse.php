@@ -54,4 +54,26 @@
 
             parent::send();
         }
+
+
+        /**
+         * @param ResponseInterface $response
+         * @return void
+         */
+        protected function copyBodyFrom(ResponseInterface $response): void
+        {
+            $body = $response->getBody();
+
+            if (is_null($body) || $body === '') {
+                return;
+            }
+
+            json_decode($body);
+
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                return;
+            }
+
+            $this->withBody($body);
+        }
     }

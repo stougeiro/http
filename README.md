@@ -85,6 +85,27 @@ $result = $handler->handle($request, $response);
 echo $result->send();
 ```
 
+### Re-typing a response
+
+`from()` copies what the target can internalize, keeping every constructor signature untouched:
+
+```php
+use STDW\Http\Response;
+use STDW\Http\Response\EmptyResponse;
+use STDW\Http\Response\JsonResponse;
+
+$accumulated = new Response(404, ['X-Request-Id' => 'abc'], '<h1>Not found</h1>');
+$accumulated->withCookie('sid', 'abc123');
+
+// 404 HTML -> 204 No Content: headers and cookies are kept, status/body belong to the target
+$empty = (new EmptyResponse())->from($accumulated);
+
+// only a valid JSON body is copied; otherwise the target keeps its default
+$json = (new JsonResponse())->from($accumulated);
+```
+
+`from()` returns the target instance, so middlewares that already ran still hold a reference to the source object. Re-type as early as possible (in the middleware that decides the representation) to keep later post-processing in sync.
+
 ---
 
 ## 🧠 Why?

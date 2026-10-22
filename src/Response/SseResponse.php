@@ -154,6 +154,7 @@
             }
         }
 
+
         /**
          * @param string $event 
          * @return bool 
@@ -190,4 +191,18 @@
                 ob_end_flush();
             }
         }
+
+        /**
+         * @param ResponseInterface $response
+         * @return void
+         */
+        protected function copyStatusFrom(ResponseInterface $response): void
+        { }
+
+        /**
+         * @param ResponseInterface $response
+         * @return void
+         */
+        protected function copyBodyFrom(ResponseInterface $response): void
+        { }
     }

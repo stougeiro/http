@@ -66,4 +66,19 @@
 
             parent::send();
         }
+
+
+        /**
+         * @param ResponseInterface $response
+         * @return void
+         */
+        protected function copyStatusFrom(ResponseInterface $response): void
+        { }
+
+        /**
+         * @param ResponseInterface $response
+         * @return void
+         */
+        protected function copyBodyFrom(ResponseInterface $response): void
+        { }
     }

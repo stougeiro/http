@@ -60,6 +60,21 @@
         }
 
 
+        /**
+         * @param ResponseInterface $response 
+         * @return ResponseInterface 
+         */
+        public function from(ResponseInterface $response): ResponseInterface
+        {
+            $this->copyHeadersFrom($response);
+            $this->copyCookiesFrom($response);
+            $this->copyStatusFrom($response);
+            $this->copyBodyFrom($response);
+
+            return $this;
+        }
+
+
         /** @return int 
          */
         public function getStatus(): int
@@ -365,5 +380,51 @@
             }
 
             return false;
+        }
+
+        /**
+         * @param ResponseInterface $response 
+         * @return void 
+         */
+        protected function copyHeadersFrom(ResponseInterface $response): void
+        {
+            foreach ($response->getHeaders() as $name => $value) {
+                $this->withHeader($name, $value);
+            }
+        }
+
+        /**
+         * @param ResponseInterface $response 
+         * @return void 
+         */
+        protected function copyCookiesFrom(ResponseInterface $response): void
+        {
+            foreach ($response->getCookies() as $cookie) {
+                $this->withCookie($cookie['name'], $cookie['value'], $cookie['options']);
+            }
+        }
+
+        /**
+         * @param ResponseInterface $response 
+         * @return void 
+         */
+        protected function copyStatusFrom(ResponseInterface $response): void
+        {
+            $this->withStatus($response->getStatus());
+        }
+
+        /**
+         * @param ResponseInterface $response 
+         * @return void 
+         */
+        protected function copyBodyFrom(ResponseInterface $response): void
+        {
+            $body = $response->getBody();
+
+            if (is_null($body) || $body === '') {
+                return;
+            }
+
+            $this->withBody($body);
         }
     }

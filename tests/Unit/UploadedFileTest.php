@@ -1,4 +1,4 @@
-<?php // UploadedFilesTest
+<?php declare(strict_types=1); // UploadedFilesTest
 
 use STDW\Http\UploadedFile;
 use STDW\Contract\Http\UploadedFileInterface;
@@ -200,4 +200,37 @@ it('moveTo throws when both tmpName and path are null', function () {
 
     expect(fn() => $file->moveTo('/tmp/target'))
         ->toThrow(RuntimeException::class, 'Source file is not available.');
+});
+class NativeUploadedFile extends UploadedFile
+{
+    public function isDirectory(string $path): bool
+    {
+        return parent::doIsDir($path);
+    }
+
+    public function renameFile(string $from, string $to): bool
+    {
+        return parent::doRename($from, $to);
+    }
+
+    public function moveUploaded(string $from, string $to): bool
+    {
+        return parent::doMoveUploadedFile($from, $to);
+    }
+}
+
+it('uses the native filesystem wrappers', function () {
+    $dir = sys_get_temp_dir() . '/uploaded_wrapper_' . uniqid();
+    mkdir($dir);
+    $from = $dir . '/from.txt';
+    $to = $dir . '/to.txt';
+    file_put_contents($from, 'data');
+    $file = new NativeUploadedFile('name.txt', 'text/plain', $from, 4, UPLOAD_ERR_OK);
+
+    expect($file->isDirectory($dir))->toBeTrue()
+        ->and($file->renameFile($from, $to))->toBeTrue()
+        ->and($file->moveUploaded($to, $dir . '/uploaded.txt'))->toBeFalse();
+
+    @unlink($to);
+    @rmdir($dir);
 });

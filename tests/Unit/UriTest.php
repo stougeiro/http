@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Contract\Http\UriInterface;
 use STDW\Http\Uri;
@@ -129,4 +129,11 @@ it('handles URL with only query string', function () {
         ->and($uri->getPath())->toBe('')
         ->and($uri->getQuery())->toBe(['foo' => 'bar', 'baz' => '1'])
         ->and((string) $uri)->toBe('?foo=bar&baz=1');
+});
+
+it('handles URLs that parse_url rejects', function () {
+    $uri = Uri::fromUrl('http://');
+
+    expect($uri->getPath())->toBe('')
+        ->and((string) $uri)->toBe('');
 });

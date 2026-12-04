@@ -1,4 +1,4 @@
-<?php // AttributesTest
+<?php declare(strict_types=1); // AttributesTest
 
 use STDW\Http\Request;
 

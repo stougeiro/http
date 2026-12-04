@@ -1,4 +1,4 @@
-<?php // MethodTest
+<?php declare(strict_types=1); // MethodTest
 
 use STDW\Http\Request;
 

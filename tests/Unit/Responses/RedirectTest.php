@@ -6,7 +6,7 @@ describe('RedirectResponse', function () {
     describe('Location Requirement', function () {
         it('requires location URL in constructor', function () {
             $response = new RedirectResponse('/new-location');
-            
+
             expect($response)->toBeInstanceOf(RedirectResponse::class);
         });
 
@@ -22,7 +22,7 @@ describe('RedirectResponse', function () {
                 '/absolute/path',
                 'page.html',
             ];
-            
+
             foreach ($urls as $url) {
                 $response = new RedirectResponse($url);
                 expect($response)->toBeInstanceOf(RedirectResponse::class);
@@ -58,7 +58,7 @@ describe('RedirectResponse', function () {
     describe('Status Code Guarantee', function () {
         it('only allows 3xx status codes (300-399)', function () {
             $validStatuses = [300, 301, 302, 303, 304, 305, 306, 307, 308];
-            
+
             foreach ($validStatuses as $status) {
                 $response = new RedirectResponse('/location', $status);
                 expect($response->getStatus())->toBe($status);
@@ -72,9 +72,9 @@ describe('RedirectResponse', function () {
 
         it('throws exception for non-3xx status codes', function () {
             $response = new RedirectResponse('/location');
-            
+
             $invalidCodes = [100, 200, 201, 299, 400, 404, 500];
-            
+
             foreach ($invalidCodes as $code) {
                 expect(fn () => $response->withStatus($code))
                     ->toThrow(InvalidArgumentException::class, "Invalid HTTP status code: {$code}");
@@ -83,20 +83,20 @@ describe('RedirectResponse', function () {
 
         it('throws for status codes below 300', function () {
             $response = new RedirectResponse('/location');
-            
+
             expect(fn () => $response->withStatus(200))
                 ->toThrow(InvalidArgumentException::class);
-            
+
             expect(fn () => $response->withStatus(299))
                 ->toThrow(InvalidArgumentException::class);
         });
 
         it('throws for status codes above 399', function () {
             $response = new RedirectResponse('/location');
-            
+
             expect(fn () => $response->withStatus(400))
                 ->toThrow(InvalidArgumentException::class);
-            
+
             expect(fn () => $response->withStatus(399 + 1))
                 ->toThrow(InvalidArgumentException::class);
         });
@@ -104,7 +104,7 @@ describe('RedirectResponse', function () {
         it('allows edge case status codes 300 and 399', function () {
             $response1 = new RedirectResponse('/location', 300);
             expect($response1->getStatus())->toBe(300);
-            
+
             $response2 = new RedirectResponse('/location', 399);
             expect($response2->getStatus())->toBe(399);
         });
@@ -118,14 +118,14 @@ describe('RedirectResponse', function () {
 
         it('throws exception when trying to set non-empty body', function () {
             $response = new RedirectResponse('/location');
-            
+
             expect(fn () => $response->withBody('redirect content'))
                 ->toThrow(InvalidArgumentException::class, 'Invalid body on RedirectResponse');
         });
 
         it('allows empty or null body', function () {
             $response = new RedirectResponse('/location');
-            
+
             $result1 = $response->withBody('');
             expect($result1)->toBe($response);
 
@@ -136,9 +136,9 @@ describe('RedirectResponse', function () {
 
         it('throws for any non-empty body', function () {
             $response = new RedirectResponse('/location');
-            
+
             $invalidBodies = ['text', ' ', '0', 'null', 'false', "\n"];
-            
+
             foreach ($invalidBodies as $body) {
                 expect(fn () => $response->withBody($body))
                     ->toThrow(InvalidArgumentException::class);
@@ -178,7 +178,7 @@ describe('RedirectResponse', function () {
                 301,
                 ['X-Custom' => 'value']
             );
-            
+
             $headers = $response->getHeaders();
             expect($headers['x-custom'])->toBe('value');
         });
@@ -190,7 +190,7 @@ describe('RedirectResponse', function () {
                 ['X-Header' => 'value'],
                 ''
             );
-            
+
             expect($response->getStatus())->toBe(301)
                 ->and($response->getHeaders()['x-header'])->toBe('value');
         });
@@ -236,19 +236,19 @@ describe('RedirectResponse', function () {
     describe('Fluent Interface', function () {
         it('returns self for method chaining', function () {
             $response = new RedirectResponse('/location');
-            
+
             $result = $response->withStatus(301);
             expect($result)->toBe($response);
         });
 
         it('chains multiple valid operations', function () {
             $response = new RedirectResponse('/target');
-            
+
             $result = $response
                 ->withStatus(301)
                 ->withBody(null)
                 ->withHeader('X-Redirect-Reason', 'permanent');
-            
+
             expect($result)->toBe($response)
                 ->and($response->getStatus())->toBe(301);
         });
@@ -258,7 +258,7 @@ describe('RedirectResponse', function () {
         it('accepts custom headers', function () {
             $response = new RedirectResponse('/location');
             $response->withHeader('X-Custom', 'value');
-            
+
             $headers = $response->getHeaders();
             expect($headers['x-custom'])->toBe('value');
         });
@@ -269,7 +269,7 @@ describe('RedirectResponse', function () {
                 ->withHeader('X-Header-1', 'value1')
                 ->withHeader('X-Header-2', 'value2')
                 ->withHeader('X-Header-3', 'value3');
-            
+
             $headers = $response->getHeaders();
             expect($headers)->toHaveKeys(['x-header-1', 'x-header-2', 'x-header-3']);
         });
@@ -310,19 +310,24 @@ describe('RedirectResponse', function () {
     describe('Changing Status Code', function () {
         it('can change to different 3xx status', function () {
             $response = new RedirectResponse('/location', 302);
-            
+
             $response->withStatus(301);
             expect($response->getStatus())->toBe(301);
-            
+
             $response->withStatus(307);
             expect($response->getStatus())->toBe(307);
         });
 
         it('cannot change to non-3xx status', function () {
             $response = new RedirectResponse('/location');
-            
+
             expect(fn () => $response->withStatus(200))
                 ->toThrow(InvalidArgumentException::class);
         });
     });
+});
+
+it('rejects URLs that parse_url rejects', function () {
+    expect(fn () => new RedirectResponse('http://'))
+        ->toThrow(InvalidArgumentException::class, 'Invalid redirect URL');
 });

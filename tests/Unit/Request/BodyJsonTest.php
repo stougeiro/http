@@ -1,4 +1,4 @@
-<?php // BodyJsonTest
+<?php declare(strict_types=1); // BodyJsonTest
 
 use STDW\Http\Request;
 
@@ -75,4 +75,15 @@ it('secures JSON body keys and values', function () {
 
     expect($body)->toHaveKey('&lt;key&gt;');
     expect($body['&lt;key&gt;'])->toBe('&lt;value&gt;');
+});
+
+it('reads from the native php input stream', function () {
+    $request = new class extends Request {
+        public function phpInput(): string
+        {
+            return $this->doGetPhpInputContent();
+        }
+    };
+
+    expect($request->phpInput())->toBeString();
 });

@@ -1,4 +1,4 @@
-<?php // UploadedFilesTest
+<?php declare(strict_types=1); // UploadedFilesTest
 
 use STDW\Contract\Http\UploadedFileInterface;
 use STDW\Http\Request;

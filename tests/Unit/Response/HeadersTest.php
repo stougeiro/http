@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Http\Response;
 
@@ -39,7 +39,7 @@ describe('Response Headers', function () {
     test('can check if header exists', function () {
         $response = new Response();
         expect($response->hasHeader('Content-Type'))->toBeFalse();
-        
+
         $response->withHeader('Content-Type', 'text/html');
         expect($response->hasHeader('Content-Type'))->toBeTrue();
     });
@@ -47,7 +47,7 @@ describe('Response Headers', function () {
     test('can remove header with withoutHeader', function () {
         $response = new Response(200, ['X-Custom' => 'value']);
         expect($response->hasHeader('X-Custom'))->toBeTrue();
-        
+
         $response->withoutHeader('X-Custom');
         expect($response->hasHeader('X-Custom'))->toBeFalse();
     });
@@ -61,7 +61,7 @@ describe('Response Headers', function () {
     test('can override existing header', function () {
         $response = new Response(200, ['Content-Type' => 'text/html']);
         expect($response->getHeader('Content-Type'))->toBe('text/html');
-        
+
         $response->withHeader('Content-Type', 'application/json');
         expect($response->getHeader('Content-Type'))->toBe('application/json');
     });
@@ -72,14 +72,14 @@ describe('Response Headers', function () {
             ->withHeader('Content-Type', 'application/json')
             ->withHeader('X-Custom', 'value')
             ->withHeader('X-Another', 'another');
-        
+
         expect($response->getHeaders())->toHaveCount(3);
     });
 
     test('header names are case-insensitive (normalized)', function () {
         $response = new Response();
         $response->withHeader('Content-Type', 'text/html');
-        
+
         // Different case variations should access the same header
         expect($response->hasHeader('content-type'))->toBeTrue();
         expect($response->hasHeader('CONTENT-TYPE'))->toBeTrue();
@@ -88,7 +88,7 @@ describe('Response Headers', function () {
     test('removing header with different case works', function () {
         $response = new Response(200, ['Content-Type' => 'text/html']);
         $response->withoutHeader('content-type');
-        
+
         expect($response->hasHeader('Content-Type'))->toBeFalse();
     });
 
@@ -98,12 +98,12 @@ describe('Response Headers', function () {
             'X-Custom-1' => 'value1',
             'X-Custom-2' => 'value2',
         ];
-        
+
         $response = new Response();
         foreach ($headers as $name => $value) {
             $response->withHeader($name, $value);
         }
-        
+
         expect($response->getHeaders())->toHaveCount(count($headers));
     });
 

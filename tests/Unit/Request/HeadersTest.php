@@ -1,4 +1,4 @@
-<?php // HeadersTest
+<?php declare(strict_types=1); // HeadersTest
 
 use STDW\Http\Request;
 

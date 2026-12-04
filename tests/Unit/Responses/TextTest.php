@@ -6,14 +6,14 @@ describe('TextResponse', function () {
     describe('Body Guarantee', function () {
         it('requires a non-empty body', function () {
             $response = new TextResponse(body: ' ');
-            
+
             expect(fn () => $response->withBody(''))
                 ->toThrow(InvalidArgumentException::class, 'TextResponse requires a non-empty body');
         });
 
         it('throws exception when body is null', function () {
             $response = new TextResponse(body: ' ');
-            
+
             expect(fn () => $response->withBody(null))
                 ->toThrow(InvalidArgumentException::class);
         });
@@ -21,9 +21,9 @@ describe('TextResponse', function () {
         it('accepts valid text body', function () {
             $response = new TextResponse(body: ' ');
             $text = 'Hello, World!';
-            
+
             $result = $response->withBody($text);
-            
+
             expect($result)->toBe($response)
                 ->and($response->getBody())->toBe($text);
         });
@@ -44,7 +44,7 @@ lines of content',
                 'JSON-like: {not: "json"}',
                 '<html>html-like but plain text</html>',
             ];
-            
+
             foreach ($validBodies as $body) {
                 $resp = new TextResponse(body: ' ');
                 $resp->withBody($body);
@@ -54,7 +54,7 @@ lines of content',
 
         it('does not validate content format', function () {
             $response = new TextResponse(body: ' ');
-            
+
             // TextResponse should accept any non-empty string
             $response->withBody('{"this":"looks":like json:but;is!plain}');
             expect($response->getBody())->toBe('{"this":"looks":like json:but;is!plain}');
@@ -65,7 +65,7 @@ lines of content',
         it('sets Content-Type header to text/plain', function () {
             $response = new TextResponse(body: ' ');
             $response->withBody('Some text');
-            
+
             // The header should be set when send() is called
             expect($response)->toBeInstanceOf(TextResponse::class);
         });
@@ -73,7 +73,7 @@ lines of content',
         it('sets charset to utf-8', function () {
             $response = new TextResponse(body: ' ');
             $response->withBody('Unicode: áéíóú');
-            
+
             // Content-Type should include charset=utf-8
             expect($response)->toBeInstanceOf(TextResponse::class);
         });
@@ -87,7 +87,7 @@ lines of content',
 
         it('accepts various status codes', function () {
             $statusCodes = [200, 201, 202, 204, 301, 302, 304, 400, 401, 403, 404, 500, 502, 503];
-            
+
             foreach ($statusCodes as $status) {
                 $response = new TextResponse($status, body: ' ');
                 expect($response->getStatus())->toBe($status);
@@ -97,7 +97,7 @@ lines of content',
         it('can change status after initialization', function () {
             $response = new TextResponse(body: ' ');
             $response->withBody('Content');
-            
+
             $response->withStatus(404);
             expect($response->getStatus())->toBe(404);
         });
@@ -123,7 +123,7 @@ lines of content',
         it('accepts valid body in constructor', function () {
             $text = 'Hello World';
             $response = new TextResponse(200, [], $text);
-            
+
             expect($response->getBody())->toBe($text)
                 ->and($response->getStatus())->toBe(200);
         });
@@ -135,7 +135,7 @@ lines of content',
 
         it('accepts headers in constructor', function () {
             $response = new TextResponse(200, ['X-Version' => '1.0'], 'Content');
-            
+
             $headers = $response->getHeaders();
             expect($headers['x-version'])->toBe('1.0');
         });
@@ -144,19 +144,19 @@ lines of content',
     describe('Fluent Interface', function () {
         it('returns self for method chaining', function () {
             $response = new TextResponse(body: ' ');
-            
+
             $result = $response->withBody('Test content');
             expect($result)->toBe($response);
         });
 
         it('chains multiple operations', function () {
             $response = new TextResponse(body: ' ');
-            
+
             $result = $response
                 ->withStatus(201)
                 ->withHeader('X-Custom', 'value')
                 ->withBody('Created successfully');
-            
+
             expect($result)->toBe($response)
                 ->and($response->getStatus())->toBe(201)
                 ->and($response->getBody())->toBe('Created successfully');
@@ -164,10 +164,10 @@ lines of content',
 
         it('can update body multiple times', function () {
             $response = new TextResponse(body: ' ');
-            
+
             $response->withBody('First content')
                 ->withBody('Updated content');
-            
+
             expect($response->getBody())->toBe('Updated content');
         });
     });
@@ -177,7 +177,7 @@ lines of content',
             $response = new TextResponse(body: ' ');
             $response->withBody('Text content')
                 ->withHeader('X-Custom', 'custom-value');
-            
+
             $headers = $response->getHeaders();
             expect($headers['x-custom'])->toBe('custom-value');
         });
@@ -188,7 +188,7 @@ lines of content',
                 ->withHeader('X-Header-1', 'value1')
                 ->withHeader('X-Header-2', 'value2')
                 ->withHeader('X-Header-3', 'value3');
-            
+
             $headers = $response->getHeaders();
             expect($headers)->toHaveKeys(['x-header-1', 'x-header-2', 'x-header-3']);
         });
@@ -197,7 +197,7 @@ lines of content',
             $response = new TextResponse(body: ' ');
             $response->withBody('Text content')
                 ->withHeader('X-Remove', 'value');
-            
+
             $response->withoutHeader('X-Remove');
             $headers = $response->getHeaders();
             expect(isset($headers['x-remove']))->toBeFalse();
@@ -208,7 +208,7 @@ lines of content',
         it('handles unicode text correctly', function () {
             $response = new TextResponse(body: ' ');
             $text = 'Olá Mundo! 你好世界 مرحبا بالعالم';
-            
+
             $response->withBody($text);
             expect($response->getBody())->toBe($text);
         });
@@ -216,7 +216,7 @@ lines of content',
         it('handles multiline content', function () {
             $response = new TextResponse(body: ' ');
             $text = "Line 1\nLine 2\nLine 3";
-            
+
             $response->withBody($text);
             expect($response->getBody())->toBe($text);
         });
@@ -224,7 +224,7 @@ lines of content',
         it('handles tab and special whitespace', function () {
             $response = new TextResponse(body: ' ');
             $text = "Column1\tColumn2\tColumn3";
-            
+
             $response->withBody($text);
             expect($response->getBody())->toBe($text);
         });
@@ -234,20 +234,20 @@ lines of content',
         it('maintains body after setting headers', function () {
             $response = new TextResponse(body: ' ');
             $text = 'Original content';
-            
+
             $response->withBody($text)
                 ->withHeader('X-Custom', 'header');
-            
+
             expect($response->getBody())->toBe($text);
         });
 
         it('maintains body after changing status', function () {
             $response = new TextResponse(body: ' ');
             $text = 'Content';
-            
+
             $response->withBody($text)
                 ->withStatus(201);
-            
+
             expect($response->getBody())->toBe($text)
                 ->and($response->getStatus())->toBe(201);
         });

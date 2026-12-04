@@ -1,12 +1,12 @@
-<?php // SecurityTest
+<?php declare(strict_types=1); // SecurityTest
 
 use STDW\Http\Request;
 
 class TestSecurityRequest extends Request
 {
-    public function testSecureArray(array $data): array
+    public function testSecureArray(array $data, int $depth = 0): array
     {
-        return $this->secureArray($data);
+        return $this->secureArray($data, $depth);
     }
 
     public function testSecureString(string $value): string
@@ -137,4 +137,17 @@ it('returns default filename when empty after sanitization', function () use ($r
     $output = $request->testSecureFilename($input);
 
     expect($output)->toBe('file');
+});
+
+it('stops sanitizing beyond the maximum depth', function () use ($request) {
+    $value = 'deep';
+    $data = [];
+
+    for ($i = 0; $i < 13; $i++) {
+        $data = ['level' => $data];
+    }
+
+    $result = $request->testSecureArray($data);
+
+    expect($result)->toBeArray();
 });

@@ -8,7 +8,7 @@ describe('SseResponse', function () {
             $generator = function () {
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -20,7 +20,7 @@ describe('SseResponse', function () {
                     'data' => 'Hello World',
                 ];
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -29,7 +29,7 @@ describe('SseResponse', function () {
             $generator = function () {
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -43,7 +43,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -53,23 +53,23 @@ describe('SseResponse', function () {
         it('only allows status code 200', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect($response->getStatus())->toBe(200);
         });
 
         it('has default status 200', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect($response->getStatus())->toBe(200);
         });
 
         it('throws exception when trying to set different status', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             $invalidStatuses = [100, 201, 202, 204, 301, 302, 400, 404, 500];
-            
+
             foreach ($invalidStatuses as $status) {
                 expect(fn () => $response->withStatus($status))
                     ->toThrow(InvalidArgumentException::class, 'SseResponse only supports status 200');
@@ -79,13 +79,13 @@ describe('SseResponse', function () {
         it('throws for any status other than 200', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect(fn () => $response->withStatus(199))
                 ->toThrow(InvalidArgumentException::class);
-            
+
             expect(fn () => $response->withStatus(201))
                 ->toThrow(InvalidArgumentException::class);
-            
+
             expect(fn () => $response->withStatus(1000))
                 ->toThrow(InvalidArgumentException::class);
         });
@@ -93,7 +93,7 @@ describe('SseResponse', function () {
         it('allows explicitly setting status to 200', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             $result = $response->withStatus(200);
             expect($result)->toBe($response)
                 ->and($response->getStatus())->toBe(200);
@@ -104,14 +104,14 @@ describe('SseResponse', function () {
         it('must not have a body', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect($response->getBody())->toBeEmpty();
         });
 
         it('throws exception when trying to set non-empty body', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect(fn () => $response->withBody('event data'))
                 ->toThrow(InvalidArgumentException::class, 'Invalid body on SseResponse');
         });
@@ -119,7 +119,7 @@ describe('SseResponse', function () {
         it('allows empty or null body', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             $result1 = $response->withBody('');
             expect($result1)->toBe($response);
 
@@ -131,9 +131,9 @@ describe('SseResponse', function () {
         it('throws for any non-empty body', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             $invalidBodies = ['event', ' ', '0', 'null', 'false', "\n", 'data'];
-            
+
             foreach ($invalidBodies as $body) {
                 expect(fn () => $response->withBody($body))
                     ->toThrow(InvalidArgumentException::class);
@@ -145,7 +145,7 @@ describe('SseResponse', function () {
         it('requires generator closure parameter', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect($response)->toBeInstanceOf(SseResponse::class)
                 ->and($response->getStatus())->toBe(200);
         });
@@ -153,20 +153,20 @@ describe('SseResponse', function () {
         it('accepts optional status parameter', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator, 200);
-            
+
             expect($response->getStatus())->toBe(200);
         });
 
         it('throws when initialized with invalid status', function () {
             $generator = fn () => null;
-            
+
             expect(fn () => new SseResponse($generator, 201))
                 ->toThrow(InvalidArgumentException::class);
         });
 
         it('throws when initialized with non-empty body', function () {
             $generator = fn () => null;
-            
+
             expect(fn () => new SseResponse($generator, 200, [], 'content'))
                 ->toThrow(InvalidArgumentException::class);
         });
@@ -174,7 +174,7 @@ describe('SseResponse', function () {
         it('accepts empty body in constructor', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator, 200, [], '');
-            
+
             expect($response->getBody())->toBeEmpty();
         });
 
@@ -185,7 +185,7 @@ describe('SseResponse', function () {
                 200,
                 ['X-Custom' => 'value']
             );
-            
+
             $headers = $response->getHeaders();
             expect($headers['x-custom'])->toBe('value');
         });
@@ -198,7 +198,7 @@ describe('SseResponse', function () {
                 ['X-SSE-Header' => 'value'],
                 ''
             );
-            
+
             expect($response->getStatus())->toBe(200)
                 ->and($response->getHeaders()['x-sse-header'])->toBe('value');
         });
@@ -208,7 +208,7 @@ describe('SseResponse', function () {
         it('accepts closure with no parameters', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
 
@@ -220,7 +220,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -228,14 +228,14 @@ describe('SseResponse', function () {
         it('accepts generator function returning arrays', function () {
             $generator = fn () => ['event' => 'ping', 'data' => 'keepalive'];
             $response = new SseResponse($generator);
-            
+
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
 
         it('accepts generator that returns null', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
     });
@@ -244,7 +244,7 @@ describe('SseResponse', function () {
         it('returns self for method chaining', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             $result = $response->withStatus(200);
             expect($result)->toBe($response);
         });
@@ -252,12 +252,12 @@ describe('SseResponse', function () {
         it('chains multiple valid operations', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             $result = $response
                 ->withStatus(200)
                 ->withBody(null)
                 ->withHeader('X-Custom', 'value');
-            
+
             expect($result)->toBe($response)
                 ->and($response->getStatus())->toBe(200);
         });
@@ -268,7 +268,7 @@ describe('SseResponse', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
             $response->withHeader('X-Custom', 'value');
-            
+
             $headers = $response->getHeaders();
             expect($headers['x-custom'])->toBe('value');
         });
@@ -280,7 +280,7 @@ describe('SseResponse', function () {
                 ->withHeader('X-Header-1', 'value1')
                 ->withHeader('X-Header-2', 'value2')
                 ->withHeader('X-Header-3', 'value3');
-            
+
             $headers = $response->getHeaders();
             expect($headers)->toHaveKeys(['x-header-1', 'x-header-2', 'x-header-3']);
         });
@@ -288,7 +288,7 @@ describe('SseResponse', function () {
         it('should set SSE-related headers on send', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             // These headers should be set during send()
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -304,7 +304,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -321,7 +321,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -338,7 +338,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -355,7 +355,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -374,7 +374,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -394,7 +394,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -408,14 +408,14 @@ describe('SseResponse', function () {
                 ['data' => 'event 3'],
                 null,
             ];
-            
+
             $index = 0;
             $generator = function () use (&$index, $events) {
                 $event = $events[$index] ?? null;
                 $index++;
                 return $event;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -428,7 +428,7 @@ describe('SseResponse', function () {
                 }
                 return null;
             };
-            
+
             $response = new SseResponse($generator);
             expect($response)->toBeInstanceOf(SseResponse::class);
         });
@@ -438,7 +438,7 @@ describe('SseResponse', function () {
         it('cannot change status from 200', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect(fn () => $response->withStatus(200 + 1))
                 ->toThrow(InvalidArgumentException::class);
         });
@@ -446,10 +446,10 @@ describe('SseResponse', function () {
         it('must remain at 200 throughout lifecycle', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             $response->withStatus(200);
             $response->withStatus(200);
-            
+
             expect($response->getStatus())->toBe(200);
         });
     });
@@ -458,7 +458,7 @@ describe('SseResponse', function () {
         it('cannot accept any body content', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             expect(fn () => $response->withBody('any content'))
                 ->toThrow(InvalidArgumentException::class);
         });
@@ -466,10 +466,10 @@ describe('SseResponse', function () {
         it('maintains empty body throughout', function () {
             $generator = fn () => null;
             $response = new SseResponse($generator);
-            
+
             $response->withBody(null);
             $response->withBody('');
-            
+
             expect($response->getBody())->toBeEmpty();
         });
     });

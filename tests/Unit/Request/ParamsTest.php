@@ -1,4 +1,4 @@
-<?php // ParamsTest
+<?php declare(strict_types=1); // ParamsTest
 
 use STDW\Http\Request;
 

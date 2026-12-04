@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Http\Response;
 
@@ -11,7 +11,7 @@ describe('Response Cookies', function () {
     test('can add cookie with withCookie', function () {
         $response = new Response();
         $response->withCookie('session', 'abc123');
-        
+
         expect($response->getCookies())->toHaveKey('session');
     });
 
@@ -24,7 +24,7 @@ describe('Response Cookies', function () {
     test('can get single cookie by name', function () {
         $response = new Response();
         $response->withCookie('user', 'john');
-        
+
         $cookie = $response->getCookie('user');
         expect($cookie)->not->toBeNull();
         expect($cookie['name'])->toBe('user');
@@ -46,7 +46,7 @@ describe('Response Cookies', function () {
             'httponly' => true,
             'samesite' => 'strict',
         ]);
-        
+
         $cookie = $response->getCookie('auth');
         expect($cookie['value'])->toBe('token123');
         expect($cookie['options']['expires'])->toBe(3600);
@@ -60,7 +60,7 @@ describe('Response Cookies', function () {
     test('can set cookie with partial options', function () {
         $response = new Response();
         $response->withCookie('test', 'value', ['path' => '/app']);
-        
+
         $cookie = $response->getCookie('test');
         expect($cookie['options']['path'])->toBe('/app');
         // Check defaults for other options
@@ -75,7 +75,7 @@ describe('Response Cookies', function () {
 
         $response = new Response();
         $response->withCookie('simple', 'value');
-        
+
         $cookie = $response->getCookie('simple');
         expect($cookie['options']['expires'])->toBe(0);
         expect($cookie['options']['path'])->toBe('/');
@@ -143,7 +143,7 @@ describe('Response Cookies', function () {
         $response = new Response();
         $response->withCookie('temp', 'value');
         expect($response->getCookie('temp'))->not->toBeNull();
-        
+
         $response->withoutCookie('temp');
         expect($response->getCookie('temp'))->toBeNull();
     });
@@ -159,7 +159,7 @@ describe('Response Cookies', function () {
         $response = new Response();
         $response->withCookie('session', 'old_value');
         $response->withCookie('session', 'new_value');
-        
+
         $cookie = $response->getCookie('session');
         expect($cookie['value'])->toBe('new_value');
     });
@@ -169,9 +169,9 @@ describe('Response Cookies', function () {
         $response->withCookie('cookie1', 'value1');
         $response->withCookie('cookie2', 'value2');
         $response->withCookie('cookie3', 'value3');
-        
+
         expect($response->getCookies())->toHaveCount(3);
-        
+
         $response->clearCookies();
         expect($response->getCookies())->toBe([]);
     });
@@ -189,7 +189,7 @@ describe('Response Cookies', function () {
             ->withCookie('first', 'value1')
             ->withCookie('second', 'value2')
             ->withCookie('third', 'value3');
-        
+
         expect($response->getCookies())->toHaveCount(3);
     });
 
@@ -198,7 +198,7 @@ describe('Response Cookies', function () {
         $response->withCookie('user_id', '123');
         $response->withCookie('user_name', 'john');
         $response->withCookie('preferences', 'dark_mode');
-        
+
         $cookies = $response->getCookies();
         expect($cookies)->toHaveCount(3);
         expect($cookies['user_id']['value'])->toBe('123');
@@ -209,7 +209,7 @@ describe('Response Cookies', function () {
     test('samesite option accepts different cases', function () {
         $response = new Response();
         $response->withCookie('test', 'value', ['samesite' => 'Lax']);
-        
+
         $cookie = $response->getCookie('test');
         expect($cookie['options']['samesite'])->toBe('Lax');
     });
@@ -217,7 +217,7 @@ describe('Response Cookies', function () {
     test('can set cookie with zero expires', function () {
         $response = new Response();
         $response->withCookie('session', 'token', ['expires' => 0]);
-        
+
         $cookie = $response->getCookie('session');
         expect($cookie['options']['expires'])->toBe(0);
     });
@@ -228,7 +228,7 @@ describe('Response Cookies', function () {
             'secure' => true,
             'httponly' => true,
         ]);
-        
+
         $cookie = $response->getCookie('secure_token');
         expect($cookie['options']['secure'])->toBeTrue();
         expect($cookie['options']['httponly'])->toBeTrue();

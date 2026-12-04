@@ -1,4 +1,4 @@
-<?php // LazyTest
+<?php declare(strict_types=1); // LazyTest
 
 use STDW\Http\Request;
 

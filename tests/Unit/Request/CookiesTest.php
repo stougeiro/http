@@ -1,4 +1,4 @@
-<?php // CookiesTest
+<?php declare(strict_types=1); // CookiesTest
 
 use STDW\Http\Request;
 

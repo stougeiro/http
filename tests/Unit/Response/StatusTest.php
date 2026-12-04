@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Http\Response;
 
@@ -62,7 +62,7 @@ describe('Response Status', function () {
 
     test('common HTTP status codes work correctly', function () {
         $codes = [200, 201, 204, 301, 302, 304, 400, 401, 403, 404, 500, 503];
-        
+
         foreach ($codes as $code) {
             $response = new Response();
             $response->withStatus($code);

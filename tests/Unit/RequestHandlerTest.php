@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use STDW\Contract\Http\MiddlewareInterface;
+use STDW\Contract\Http\RequestHandlerInterface;
 use STDW\Contract\Http\RequestInterface;
 use STDW\Contract\Http\ResponseInterface;
 use STDW\Http\Handler\RequestHandler;
@@ -112,4 +113,20 @@ it('executes the full request-response flow like an application kernel', functio
             'middleware-2-after',
             'middleware-1-after',
         ]);
+});
+
+it('accepts a RequestHandlerInterface as the final handler', function () {
+    $manager = new MiddlewareManager();
+    $manager->setFinalHandler(new class implements RequestHandlerInterface {
+        public function handle(RequestInterface $request, ResponseInterface $response): ResponseInterface
+        {
+            return $response->withStatus(204)->withHeader('X-Handler', 'interface');
+        }
+    });
+
+    $handler = new RequestHandler($manager);
+    $result = $handler->handle(new Request(), new Response());
+
+    expect($result->getStatus())->toBe(204)
+        ->and($result->getHeader('X-Handler'))->toBe('interface');
 });

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 use STDW\Http\Response;
 use STDW\Http\Response\JsonResponse;
@@ -534,4 +534,15 @@ describe('SseResponse Send', function () {
         expect($output)->toContain('event: my custom event');
         expect($output)->toContain('data: test');
     });
+});
+
+it('sets 404 when the file disappears before send', function () {
+    $path = sys_get_temp_dir() . '/file_send_missing_' . uniqid() . '.txt';
+    file_put_contents($path, 'content');
+    $response = new TestableFileResponse($path);
+    unlink($path);
+
+    $response->send();
+
+    expect($response->sentStatus)->toBe([404]);
 });

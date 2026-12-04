@@ -39,9 +39,9 @@ describe('EmptyResponse', function () {
 
         it('throws exception for status codes other than 204', function () {
             $response = new EmptyResponse();
-            
+
             $invalidCodes = [100, 201, 202, 205, 300, 400, 500];
-            
+
             foreach ($invalidCodes as $code) {
                 expect(fn () => $response->withStatus($code))
                     ->toThrow(InvalidArgumentException::class);
@@ -51,7 +51,7 @@ describe('EmptyResponse', function () {
         it('allows setting status to 204 explicitly', function () {
             $response = new EmptyResponse();
             $result = $response->withStatus(204);
-            
+
             expect($result)->toBe($response)
                 ->and($response->getStatus())->toBe(204);
         });
@@ -71,7 +71,7 @@ describe('EmptyResponse', function () {
 
         it('allows empty or null body', function () {
             $response = new EmptyResponse();
-            
+
             $result1 = $response->withBody('');
             expect($result1)->toBe($response);
 
@@ -82,9 +82,9 @@ describe('EmptyResponse', function () {
 
         it('throws exception with various non-empty bodies', function () {
             $response = new EmptyResponse();
-            
+
             $invalidBodies = ['text', ' ', '0', 'null', 'false', "\n"];
-            
+
             foreach ($invalidBodies as $body) {
                 expect(fn () => $response->withBody($body))
                     ->toThrow(InvalidArgumentException::class);
@@ -99,14 +99,14 @@ describe('EmptyResponse', function () {
 
             $headers = $response->getHeaders();
             expect(isset($headers['content-type']))->toBeTrue();
-            
+
             // After send, content-type should be removed
             // Note: send() modifies headers before sending
         });
 
         it('does not allow content-related headers', function () {
             $response = new TestEmptyResponse();
-            
+
             // EmptyResponse should remove these headers on send
             $response->withHeader('Content-Length', '100');
             $response->withHeader('Content-Encoding', 'gzip');
@@ -124,19 +124,19 @@ describe('EmptyResponse', function () {
     describe('Response Fluency', function () {
         it('returns self for method chaining', function () {
             $response = new EmptyResponse();
-            
+
             $result = $response->withStatus(204);
             expect($result)->toBe($response);
         });
 
         it('can chain multiple valid operations', function () {
             $response = new EmptyResponse();
-            
+
             $result = $response
                 ->withStatus(204)
                 ->withBody(null)
                 ->withHeader('X-Custom-Header', 'value');
-            
+
             expect($result)->toBe($response)
                 ->and($response->getStatus())->toBe(204);
         });
